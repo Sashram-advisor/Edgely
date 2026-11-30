@@ -1,7 +1,7 @@
 "use client";
 
 // The signed-in layout: sidebar navigation, top bar and account menu.
-// Used by /dashboard and /certifications so both look like one workspace.
+// Used by /dashboard, /certifications, /my-learning and /quiz so they look like one workspace.
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import type { PlatformUser } from "@/types/learning";
 
 const navigation: { label: string; href: string; icon: IconName }[] = [
   { label: "Overview", href: "/dashboard", icon: "grid" },
+  { label: "My Learning", href: "/my-learning", icon: "calendar" },
   { label: "Certifications", href: "/certifications", icon: "book" },
   { label: "AI Tutor", href: "/tutor", icon: "sparkle" },
   { label: "Practice", href: "/quiz", icon: "check" },
