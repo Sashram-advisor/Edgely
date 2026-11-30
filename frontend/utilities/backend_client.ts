@@ -1,5 +1,5 @@
 // Authenticated client for the platform API (/users, /certifications,
-// /enrollments, /tutor). Every request carries the Supabase access token as
+// /enrollments, /tutor, /quiz, /assessments). Every request carries the Supabase access token as
 // "Authorization: Bearer <token>", which is what backend/app/core/auth_provider.py reads.
 //
 // The token is the current Supabase session's access token (utilities/supabase.ts,
@@ -18,6 +18,7 @@ import type {
   PlatformUser,
   UserUpdate,
 } from "@/types/learning";
+import type { AssessmentResult, AssessmentSummary, Quiz, QuizStart, QuizTopic, SubmittedAnswer } from "@/types/quiz";
 
 export { ApiError };
 
@@ -130,4 +131,13 @@ export const enrollmentsApi = {
 
 export const tutorApi = {
   context: () => request<LearnerContext>("GET", "/tutor/me/context"),
+};
+
+export const quizApi = {
+  topics: (certificationId: number) => request<QuizTopic[]>("GET", `/quiz/topics?certification_id=${certificationId}`),
+  start: (payload: QuizStart) => request<Quiz>("POST", "/quiz", payload),
+  submit: (assessmentId: number, answers: SubmittedAnswer[]) =>
+    request<AssessmentResult>("POST", `/assessments/${assessmentId}/submit`, { answers }),
+  result: (assessmentId: number) => request<AssessmentResult>("GET", `/assessments/${assessmentId}`),
+  history: () => request<AssessmentSummary[]>("GET", "/assessments/me"),
 };
