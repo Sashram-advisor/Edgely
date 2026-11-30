@@ -1,0 +1,66 @@
+# Tutor evaluation set (checklist L10). Run with services/ai_tutor/eval/run_eval.py.
+#
+# Every question is answerable from the seed (Dummy Data 001 to 006) once the
+# chunks have embeddings (checklist D2). An item passes when:
+#   expect_citations: true   the answer cites at least one source, at least one
+#                            cited document is in expected_documents, and every
+#                            must_mention term appears in the answer (case-insensitive)
+#   expect_citations: false  the answer cites nothing (the material does not cover it)
+#
+# expected_documents are documents.title values; integration_tests/test_eval_set.py
+# checks that each one exists in the seed for that certification.
+
+- id: s3-infrequent-access
+  certification_id: 1
+  question: Which S3 storage classes are cheaper for infrequent access but charge a retrieval fee and have a 30-day minimum storage duration?
+  expect_citations: true
+  expected_documents: ["S3 and Storage Deep Dive Notes"]
+  must_mention: ["Standard-IA"]
+
+- id: ec2-credentials
+  certification_id: 1
+  question: What is the recommended way to give an application running on EC2 credentials to call other AWS services?
+  expect_citations: true
+  expected_documents: ["AWS SAA-C03 Official Exam Guide"]
+  must_mention: ["role"]
+
+- id: nacl-stateless
+  certification_id: 1
+  question: Are network ACLs stateful or stateless, and what does that mean for return traffic?
+  expect_citations: true
+  expected_documents: ["VPC Networking Cheat Sheet"]
+  must_mention: ["stateless"]
+
+- id: gcp-cloud-run
+  certification_id: 2
+  question: When should I pick Cloud Run over Compute Engine or GKE?
+  expect_citations: true
+  expected_documents: ["Compute Options on Google Cloud"]
+  must_mention: ["Cloud Run"]
+
+- id: azure-lrs-zrs
+  certification_id: 4
+  question: What is the difference between locally redundant storage and zone-redundant storage in Azure?
+  expect_citations: true
+  expected_documents: ["Azure Storage Redundancy Explained"]
+  must_mention: ["zone"]
+
+- id: terraform-state-locking
+  certification_id: 5
+  question: Why does a team using a remote Terraform backend need state locking?
+  expect_citations: true
+  expected_documents: ["Terraform State Management Notes"]
+  must_mention: ["lock"]
+
+- id: ccp-shared-responsibility
+  certification_id: 101
+  question: Under the shared responsibility model, who patches the database engine after a team moves from MySQL on EC2 to Amazon RDS?
+  expect_citations: true
+  expected_documents:
+    - "Cloud Practitioner study guide: shared responsibility"
+  must_mention: ["AWS"]
+
+- id: out-of-material
+  certification_id: 1
+  question: What is the capital of Australia?
+  expect_citations: false
