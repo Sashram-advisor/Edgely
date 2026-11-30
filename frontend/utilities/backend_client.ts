@@ -1,16 +1,14 @@
 // Authenticated client for the platform API (/users, /certifications,
-// /enrollments, /tutor). Every request carries the Supabase access token as
+// /enrollments, /tutor, /quiz, /assessments). Every request carries the Supabase access token as
 // "Authorization: Bearer <token>", which is what backend/app/core/auth_provider.py reads.
 //
-// Where the token comes from is the sign-in chain's job (checklist A2/A3,
-// utilities/authentication.ts). Once the Supabase client exists, register it once:
-//
-//     setAccessTokenProvider(async () =>
-//       (await supabase.auth.getSession()).data.session?.access_token ?? null);
-//
-// Until then every call fails with 401 and the pages show a "please sign in" state.
+// The token is the current Supabase session's access token (utilities/supabase.ts,
+// the same session utilities/api.ts uses). setAccessTokenProvider() can replace
+// that source, for example in tests. Without a session every call fails with 401
+// and the pages show a "please sign in" state.
 
 import { ApiError } from "@/utilities/api";
+import { supabase } from "@/utilities/supabase";
 import type {
   Certification,
   Enrollment,
@@ -20,6 +18,7 @@ import type {
   PlatformUser,
   UserUpdate,
 } from "@/types/learning";
+import type { AssessmentResult, AssessmentSummary, Quiz, QuizStart, QuizTopic, SubmittedAnswer } from "@/types/quiz";
 
 export { ApiError };
 
@@ -36,7 +35,10 @@ type TokenProvider = () => Promise<string | null> | string | null;
 const DEV_TOKEN =
   process.env.NODE_ENV !== "production" ? process.env.NEXT_PUBLIC_DEV_ACCESS_TOKEN || null : null;
 
-let tokenProvider: TokenProvider = () => DEV_TOKEN;
+// Default: the signed-in Supabase session (A2/A3, utilities/supabase.ts), so the
+// learner pages work as soon as someone signs in. The dev token is a fallback only.
+let tokenProvider: TokenProvider = async () =>
+  (await supabase.auth.getSession()).data.session?.access_token ?? DEV_TOKEN;
 
 export function setAccessTokenProvider(provider: TokenProvider): void {
   tokenProvider = provider;
@@ -129,4 +131,13 @@ export const enrollmentsApi = {
 
 export const tutorApi = {
   context: () => request<LearnerContext>("GET", "/tutor/me/context"),
+};
+
+export const quizApi = {
+  topics: (certificationId: number) => request<QuizTopic[]>("GET", `/quiz/topics?certification_id=${certificationId}`),
+  start: (payload: QuizStart) => request<Quiz>("POST", "/quiz", payload),
+  submit: (assessmentId: number, answers: SubmittedAnswer[]) =>
+    request<AssessmentResult>("POST", `/assessments/${assessmentId}/submit`, { answers }),
+  result: (assessmentId: number) => request<AssessmentResult>("GET", `/assessments/${assessmentId}`),
+  history: () => request<AssessmentSummary[]>("GET", "/assessments/me"),
 };
