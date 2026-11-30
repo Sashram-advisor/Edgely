@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getAccessToken } from "@/utilities/backend_client";
 import "./homepage.css";
+import SplashOverlay from "@/components/splash/SplashOverlay";
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,6 +17,8 @@ export default function HomePage() {
   }, []);
   return (
     <>
+<SplashOverlay />
+  
 <header className={menuOpen ? "site-header open" : "site-header"}>
 <a className="brand" href="#top" aria-label="Edgely home">
 <span className="brand-mark" aria-hidden="true">E</span>
