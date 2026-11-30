@@ -20,6 +20,7 @@ import type {
   PlatformUser,
   UserUpdate,
 } from "@/types/learning";
+import type { QuizQuestion, QuizResult } from "@/types/quiz";
 
 export { ApiError };
 
@@ -129,4 +130,11 @@ export const enrollmentsApi = {
 
 export const tutorApi = {
   context: () => request<LearnerContext>("GET", "/tutor/me/context"),
+};
+
+export const quizApi = {
+  questions: (certificationId: number) =>
+    request<QuizQuestion[]>("GET", `/quiz/questions?certification_id=${certificationId}`),
+  submit: (certificationId: number, answers: { question_id: number; selected: string[] }[]) =>
+    request<QuizResult>("POST", "/quiz/submissions", { certification_id: certificationId, answers }),
 };

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getAccessToken } from "@/utilities/backend_client";
 import "./homepage.css";
 
 export default function HomePage() {
@@ -11,8 +10,25 @@ export default function HomePage() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    getAccessToken().then((token) => { if (!cancelled) setSignedIn(Boolean(token)); });
-    return () => { cancelled = true; };
+    let unsubscribe = () => {};
+    (async () => {
+      try {
+        const { supabase } = await import("@/utilities/supabase");
+        const { data } = await supabase.auth.getSession();
+        if (!cancelled) setSignedIn(Boolean(data.session));
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!cancelled) setSignedIn(Boolean(session));
+        });
+        unsubscribe = () => listener.subscription.unsubscribe();
+        if (cancelled) unsubscribe();
+      } catch {
+        // The marketing page still renders when the Supabase env is unset.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, []);
   return (
     <>
