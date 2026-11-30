@@ -4,7 +4,6 @@
 // `Authorization: Bearer <token>` (A3). The backend verifies that token in
 // core/auth_provider.py and never trusts a user id sent from the browser.
 
-import { supabase } from "./supabase";
 import type { UserProfile } from "@/types/auth";
 import type { ChatDone } from "@/types/tutor";
 
@@ -34,6 +33,7 @@ function extractMessage(body: unknown, fallback: string): string {
 }
 
 async function authHeaders(): Promise<Record<string, string>> {
+  const { supabase } = await import("./supabase");
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   return token ? { Authorization: `Bearer ${token}` } : {};
