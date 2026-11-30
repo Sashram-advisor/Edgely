@@ -5,10 +5,11 @@
 
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import styles from "../dashboard/Dashboard.module.css";
 import { Icon, type IconName } from "./Icon";
 import type { PlatformUser } from "@/types/learning";
+import { signOut } from "@/utilities/authentication";
 
 const navigation: { label: string; href: string; icon: IconName }[] = [
   { label: "Overview", href: "/dashboard", icon: "grid" },
@@ -43,6 +44,18 @@ export default function WorkspaceShell({
   const [mobileNav, setMobileNav] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const router = useRouter();
+
+  const confirmSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      // Even if Supabase is unreachable the local session is cleared; go to sign-in either way.
+      router.replace("/login");
+    }
+  };
   // The clock is read in the browser only: Next prerenders this page, and a
   // build-time date would be wrong (and is rejected by the cacheComponents build).
   const month = useSyncExternalStore(noSubscribe, monthLabel, () => "");
@@ -122,9 +135,10 @@ export default function WorkspaceShell({
               <button onClick={() => setSignOutOpen(false)} aria-label="Close"><Icon name="close" /></button>
             </div>
             <h2 id="signout-title">Sign out of Edgely?</h2>
-            <p>Sign-out arrives with the Supabase sign-in work. For now, close this tab to end your session.</p>
+            <p>You will need to sign in again to see your dashboard.</p>
             <div className={styles.modalActions}>
-              <button className={styles.confirmButton} onClick={() => setSignOutOpen(false)}>Got it</button>
+              <button className={styles.cancelButton} onClick={() => setSignOutOpen(false)} disabled={signingOut}>Cancel</button>
+              <button className={styles.confirmButton} onClick={confirmSignOut} disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button>
             </div>
           </section>
         </div>
