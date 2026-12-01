@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { streamTutorChat, TutorRequestError } from "@/utilities/streaming";
 import { supabase } from "@/utilities/supabase";
-import type { ChatDone, Citation, TutorStreamError } from "@/types/tutor";
+import { tutorApi } from "@/utilities/backend_client";
+import type { ChatDone, Citation, StoredMessage, TutorStreamError } from "@/types/tutor";
 import styles from "./TutorChat.module.css";
 
 type Message = {
@@ -29,6 +30,22 @@ function describeError(error: TutorStreamError): string {
   return error.message;
 }
 
+// A saved message from GET /tutor/conversations/{id}/messages, in the shape the chat renders.
+function fromStored(message: StoredMessage): Message {
+  const citations: Citation[] = [...(message.message_citations ?? [])]
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+    .map((c) => ({
+      source_id: `S${c.rank ?? 0}`,
+      chunk_id: c.chunk_id,
+      document_title: c.document_chunks?.documents?.title ?? "Study material",
+      domain: null,
+      source_url: c.document_chunks?.metadata?.source_url ?? null,
+      similarity: c.similarity ?? 0,
+      rank: c.rank ?? 0,
+    }));
+  return { role: message.role, text: message.content, citations: citations.length ? citations : undefined };
+}
+
 export default function TutorChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -49,6 +66,29 @@ export default function TutorChat() {
       active = false;
     };
   }, []);
+
+  // After a reload, show the latest saved conversation and keep adding to it.
+  useEffect(() => {
+    if (!session) return;
+    let active = true;
+    tutorApi
+      .conversations()
+      .then(async (conversations) => {
+        const latest = conversations[0];
+        if (!latest) return;
+        const saved = await tutorApi.messages(latest.id);
+        if (!active) return;
+        // Don't overwrite a question the learner already sent while history was loading.
+        setMessages((current) => (current.length ? current : saved.map(fromStored)));
+        setConversationId((current) => current ?? latest.id);
+      })
+      .catch(() => {
+        // History is optional: the learner can still start a new conversation.
+      });
+    return () => {
+      active = false;
+    };
+  }, [session]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });

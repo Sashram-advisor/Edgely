@@ -4,7 +4,7 @@
 // client and translate Supabase error messages into short, user-facing text.
 
 import { supabase } from "./supabase";
-import { ensurePlatformUser } from "./api";
+import { usersApi } from "./backend_client";
 
 export class AuthError extends Error {}
 
@@ -26,10 +26,13 @@ function friendlyMessage(error: { message?: string } | null): string {
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw new AuthError(friendlyMessage(error));
   // A4: create the platform user on first login. Idempotent — safe to call every time.
-  await ensurePlatformUser();
+  // With email confirmation on, sign-up had no session, so this is the first chance
+  // to pass the name entered at sign-up (stored by Supabase in user_metadata).
+  const fullName = data.user?.user_metadata?.full_name;
+  await usersApi.provision(typeof fullName === "string" ? fullName : undefined);
 }
 
 export async function signUp(
@@ -52,7 +55,7 @@ export async function signUp(
   }
 
   // A4: provision the platform user now that we have a session.
-  await ensurePlatformUser(fullName);
+  await usersApi.provision(fullName);
   return { needsEmailConfirmation: false };
 }
 

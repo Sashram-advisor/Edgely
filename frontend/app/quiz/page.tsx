@@ -1,3 +1,4 @@
+import RequireAuth from "@/components/auth/RequireAuth";
 import type { Metadata } from "next";
 import Quiz from "../../components/quiz/Quiz";
 
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default function QuizPage() {
-  return <Quiz />;
+  return (
+    <RequireAuth>
+      <Quiz />
+    </RequireAuth>
+  );
 }

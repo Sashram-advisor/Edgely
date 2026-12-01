@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import WorkspaceShell from "../../components/workspace/WorkspaceShell";
+import RequireAuth from "../../components/auth/RequireAuth";
 import MyLearning from "../../components/learning/MyLearning";
 
 export const metadata: Metadata = {
@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export default function MyLearningPage() {
   return (
-    <WorkspaceShell title="My Learning" user={null}>
+    <RequireAuth>
       <MyLearning />
-    </WorkspaceShell>
+    </RequireAuth>
   );
 }

@@ -34,6 +34,32 @@ export type ChatDone = {
   usage: ChatUsage;
 };
 
+// GET /tutor/conversations: the learner's conversations, newest first.
+export type ConversationSummary = {
+  id: number;
+  title: string | null;
+  certification_id: number | null;
+  created_at: string;
+};
+
+// GET /tutor/conversations/{id}/messages: one saved message with its citations.
+export type StoredMessage = {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  model: string | null;
+  created_at: string;
+  message_citations: {
+    chunk_id: number;
+    similarity: number | null;
+    rank: number | null;
+    document_chunks: {
+      metadata: { source_url?: string } | null;
+      documents: { title: string } | null;
+    } | null;
+  }[];
+};
+
 // T3: stable error codes sent in the stream's `error` event
 // (backend/app/core/tutor_sse.py, TutorStreamErrorCode).
 export type TutorStreamErrorCode =

@@ -7,9 +7,10 @@ two, and the field names match the database columns one-to-one.
 Validation choices worth knowing:
 
 * ``display_name`` is trimmed and cannot be blank after trimming.
-* ``weekly_study_hours`` is capped at 168 (hours in a week). The enrolment
-  trigger enforces the same limit, but rejecting it here produces a clean 422
-  instead of a database error.
+* ``weekly_study_hours`` follows the same rule as enrollments: a decimal above
+  0 and at most 168 (hours in a week), with two decimal places. The
+  learner_profiles check constraint enforces the same limit, but rejecting it
+  here produces a clean 422 instead of a database error.
 * ``UserUpdate`` forbids unknown fields so a typo like ``weekly_hours`` fails
   loudly rather than being silently ignored.
 """
@@ -17,6 +18,7 @@ Validation choices worth knowing:
 from __future__ import annotations
 
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -40,7 +42,8 @@ class UserRead(BaseModel):
     # exist with every optional field empty right after provisioning.
     target_certification_id: int | None = None
     exam_date: date | None = None
-    weekly_study_hours: int | None = None
+    # float, not Decimal, so the JSON carries a number rather than a string.
+    weekly_study_hours: float | None = None
     experience_level: str | None = None
 
 
@@ -69,7 +72,7 @@ class UserUpdate(BaseModel):
 
     display_name: str | None = Field(default=None, min_length=1, max_length=255)
     exam_date: date | None = None
-    weekly_study_hours: int | None = Field(default=None, ge=0, le=168)
+    weekly_study_hours: Decimal | None = Field(default=None, gt=0, le=168, max_digits=5, decimal_places=2)
     experience_level: ExperienceLevel | None = None
 
     @field_validator("display_name")

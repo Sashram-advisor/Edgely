@@ -2,12 +2,11 @@
 // /enrollments, /tutor, /quiz, /assessments). Every request carries the Supabase access token as
 // "Authorization: Bearer <token>", which is what backend/app/core/auth_provider.py reads.
 //
-// The token is the current Supabase session's access token (utilities/supabase.ts,
-// the same session utilities/api.ts uses). setAccessTokenProvider() can replace
+// The token is the current Supabase session's access token (utilities/supabase.ts).
+// setAccessTokenProvider() can replace
 // that source, for example in tests. Without a session every call fails with 401
 // and the pages show a "please sign in" state.
 
-import { ApiError } from "@/utilities/api";
 import { supabase } from "@/utilities/supabase";
 import type {
   Certification,
@@ -19,8 +18,17 @@ import type {
   UserUpdate,
 } from "@/types/learning";
 import type { AssessmentResult, AssessmentSummary, Quiz, QuizStart, QuizTopic, SubmittedAnswer } from "@/types/quiz";
+import type { ConversationSummary, StoredMessage } from "@/types/tutor";
 
-export { ApiError };
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -115,6 +123,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const usersApi = {
+  // POST /users/me creates the platform user for this login. It is idempotent;
+  // display_name names a NEW user only and is ignored on later calls.
+  provision: (displayName?: string) =>
+    send<PlatformUser>("POST", "/users/me", displayName ? { display_name: displayName } : {}),
   me: () => request<PlatformUser>("GET", "/users/me"),
   update: (changes: UserUpdate) => request<PlatformUser>("PATCH", "/users/me", changes),
 };
@@ -131,6 +143,9 @@ export const enrollmentsApi = {
 
 export const tutorApi = {
   context: () => request<LearnerContext>("GET", "/tutor/me/context"),
+  conversations: () => request<ConversationSummary[]>("GET", "/tutor/conversations"),
+  messages: (conversationId: number) =>
+    request<StoredMessage[]>("GET", `/tutor/conversations/${conversationId}/messages`),
 };
 
 export const quizApi = {

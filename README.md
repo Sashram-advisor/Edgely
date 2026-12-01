@@ -49,6 +49,22 @@ The full request/response contract is in
 [docs/api/m1-contract.md](docs/api/m1-contract.md); interactive docs are at
 <http://localhost:8000/docs>.
 
+### Reset the database
+
+This **deletes all app data** (users, enrollments, conversations, documents…).
+Never run it against a shared or production database.
+
+```powershell
+cd backend
+# Drop every app table and function. The pgvector extension is kept.
+python -m alembic downgrade base
+# Rebuild the empty schema.
+python -m alembic upgrade head
+```
+
+After the reset, load your data again (seed, embeddings) and repeat steps 4–6
+of the quick start, since the platform users were deleted too.
+
 ### Environment switches
 
 * `APP_ENV` - `local`, `development` or `production` (code default:

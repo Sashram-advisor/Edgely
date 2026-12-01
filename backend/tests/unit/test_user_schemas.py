@@ -7,6 +7,8 @@ minimal environment. Route-level behaviour lives in
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import pytest
 from pydantic import ValidationError
 
@@ -31,12 +33,17 @@ def test_null_display_name_is_rejected() -> None:
 
 
 def test_weekly_study_hours_bounds() -> None:
-    assert UserUpdate(weekly_study_hours=0).weekly_study_hours == 0
+    # Same rule as enrollments: above 0, at most 168, two decimal places.
+    assert UserUpdate(weekly_study_hours=6.5).weekly_study_hours == Decimal("6.5")
     assert UserUpdate(weekly_study_hours=168).weekly_study_hours == 168
+    with pytest.raises(ValidationError):
+        UserUpdate(weekly_study_hours=0)
     with pytest.raises(ValidationError):
         UserUpdate(weekly_study_hours=169)
     with pytest.raises(ValidationError):
         UserUpdate(weekly_study_hours=-1)
+    with pytest.raises(ValidationError):
+        UserUpdate(weekly_study_hours=1.234)
 
 
 def test_unknown_field_is_rejected() -> None:
