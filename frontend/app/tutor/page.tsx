@@ -1,3 +1,4 @@
+import RequireAuth from "@/components/auth/RequireAuth";
 import TutorChat from "@/components/chat/TutorChat";
 
 export const metadata = {
@@ -8,7 +9,9 @@ export const metadata = {
 export default function TutorPage() {
   return (
     <main className="tutor-page">
-      <TutorChat />
+      <RequireAuth>
+        <TutorChat />
+      </RequireAuth>
     </main>
   );
 }

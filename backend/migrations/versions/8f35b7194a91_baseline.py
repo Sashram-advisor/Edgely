@@ -30,4 +30,13 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    pass
+    # Removes everything upgrade() created for the app. The pgvector extension and
+    # the extensions schema are left in place: on Supabase they are shared.
+    # This deletes all app data. See the "Reset the database" section of README.md.
+    op.execute("DROP FUNCTION IF EXISTS public.match_document_chunks(extensions.vector, bigint[], int, float)")
+    op.execute(
+        "DROP TABLE IF EXISTS enrollments, progress, attempts, assessments, question_sources, questions, "
+        "message_citations, messages, conversations, document_chunks, documents, exam_domains, "
+        "learner_profiles, certifications, users CASCADE"
+    )
+    op.execute("DROP FUNCTION IF EXISTS enrollments_check_total_hours()")

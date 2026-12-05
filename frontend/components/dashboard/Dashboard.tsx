@@ -119,8 +119,8 @@ export default function Dashboard() {
   const submitGoal = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const hours = draftHours === "" ? null : Number(draftHours);
-    if (hours != null && (!Number.isInteger(hours) || hours < 0 || hours > 168)) {
-      setGoalError("Enter a whole number of hours from 0 to 168.");
+    if (hours != null && (!(hours > 0) || hours > 168 || Math.round(hours * 100) !== hours * 100)) {
+      setGoalError("Enter hours above 0 and up to 168, with at most two decimals.");
       return;
     }
     setSavingGoal(true);
@@ -306,7 +306,7 @@ export default function Dashboard() {
             <p>How many hours would you like to study each week? Leave it empty to clear the goal.</p>
             <form onSubmit={submitGoal}>
               <label htmlFor="weekly-goal">Hours per week</label>
-              <input id="weekly-goal" autoFocus type="number" min="0" max="168" step="1" value={draftHours} onChange={(e) => setDraftHours(e.target.value)} />
+              <input id="weekly-goal" autoFocus type="number" min="0.01" max="168" step="0.01" value={draftHours} onChange={(e) => setDraftHours(e.target.value)} />
               {goalError && <p role="alert" style={{ color: "#8d3f22" }}>{goalError}</p>}
               <div className={styles.modalActions}>
                 <button type="button" className={styles.cancelButton} onClick={() => setGoalOpen(false)} disabled={savingGoal}>Cancel</button>
